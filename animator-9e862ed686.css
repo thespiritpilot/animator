@@ -1,0 +1,533 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+/* The right column: the animation area above the control panel. */
+.anim-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* Why the code can't be drawn (a parse or evaluation error), overlaid along
+   the bottom of the animation area so the last good drawing stays visible. */
+.error {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 10;
+  max-height: 40%;
+  margin: 0;
+  padding: 10px 14px;
+  overflow: auto;
+  background: rgba(60, 16, 24, 0.92);
+  border: 1px solid #b04a5a;
+  border-radius: 4px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #ffd6dc;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* The control panel under the animation: playback buttons and sliders. */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-top: 1px solid #3a3a5e;
+}
+.playback { display: flex; gap: 6px; }
+/* The drawing library drop-down. */
+.drawing-select {
+  background: #2a2a4a;
+  color: #e8d8b0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-family: monospace;
+  font-size: 13px;
+  cursor: pointer;
+}
+.slider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 200px;
+}
+.slider input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: #8a8aca;
+}
+.slider-label {
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+}
+.slider-value {
+  min-width: 4.5em;
+  text-align: right;
+  color: #e8d8b0;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+
+/* ── World Flags panel (shown under the canvas for the flag atlases) ─────── */
+
+.flag-panel {
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+  height: clamp(240px, 34vh, 340px);
+  flex-shrink: 0;
+  padding: 16px 20px;
+  border-top: 1px solid #3a3a5e;
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(255, 215, 106, 0.06), transparent 55%),
+    #12122a;
+  animation: flag-panel-in 0.25s ease-out;
+}
+@keyframes flag-panel-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.flag-side {
+  width: 290px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+.flag-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #2e2e52;
+}
+.flag-title {
+  color: #ffd76a;
+  font-family: 'Georgia', serif;
+  font-size: 22px;
+  letter-spacing: 0.02em;
+}
+.flag-title::after { content: " ♥"; font-size: 0.75em; color: #e0707a; }
+.flag-head .icon-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border-color: #3a3a6a;
+  background: transparent;
+  color: #8a8aca;
+  font-size: 16px;
+  transition: background 0.15s, color 0.15s;
+}
+.flag-head .icon-btn:hover { background: #2a2a4a; color: #ffd76a; }
+.flag-quote {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-style: italic;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.flag-quote + .flag-quote { color: #c8b890; margin-top: -4px; }
+.flag-now {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.flag-now-label {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.flag-now-label::after { content: ":"; }
+.flag-now-name {
+  color: #ffd76a;
+  font-family: 'Georgia', serif;
+  font-size: 22px;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.country-select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  background-color: #1e1e3c;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #8a8aca 50%),
+    linear-gradient(135deg, #8a8aca 50%, transparent 50%);
+  background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  color: #e8d8b0;
+  border: 1px solid #3a3a6a;
+  border-radius: 8px;
+  padding: 8px 32px 8px 12px;
+  font-family: system-ui, sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.country-select:hover { border-color: #6a6aaa; }
+.country-select:focus-visible {
+  outline: none;
+  border-color: #ffd76a;
+  box-shadow: 0 0 0 3px rgba(255, 215, 106, 0.18);
+}
+.country-select option { background: #1e1e3c; color: #e8d8b0; }
+
+/* The map sits on its own "ocean" card so the land reads clearly. */
+.world-map {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 6px;
+  border-radius: 10px;
+  background: #0b0b1a;
+  border: 1px solid #262648;
+}
+.map-note {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  border-radius: 10px;
+  background: #0b0b1a;
+  border: 1px dashed #2e2e52;
+  color: #8a8aca;
+  font-style: italic;
+}
+.region path {
+  fill: #34345a;
+  stroke: #0b0b1a;
+  stroke-width: 0.5;
+  stroke-linejoin: round;
+}
+.region.has-flag { cursor: pointer; }
+.region.has-flag path { fill: #4c4c84; transition: fill 0.15s; }
+.region.has-flag:hover path { fill: #9a9ad8; }
+.region.selected path,
+.region.selected:hover path {
+  fill: #ffd76a;
+  stroke: #fff3c4;
+  stroke-width: 0.8;
+  filter: drop-shadow(0 0 4px rgba(255, 215, 106, 0.75));
+}
+.region-dot {
+  fill: rgba(138, 138, 202, 0.25);
+  stroke: #8a8aca;
+  stroke-width: 1.2;
+}
+.region.has-flag:hover .region-dot { stroke: #e8d8b0; fill: #9a9ad8; }
+.region.selected .region-dot {
+  stroke: #fff3c4;
+  fill: #ffd76a;
+  filter: drop-shadow(0 0 4px rgba(255, 215, 106, 0.75));
+}
+
+/* The "thank you" easter egg: a quiet button in the canvas's top-right corner. */
+.thanks-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  background: transparent;
+  color: #6a6a9a;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 4px 10px;
+  font-family: 'Georgia', serif;
+  font-style: italic;
+  font-size: 13px;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+.thanks-btn:hover { color: #ffd76a; border-color: #4a4a8a; }
+.thanks-btn.open { color: #ffd76a; border-color: #ffd76a; }
+
+/* Narrow animation column (a small window, the code pane open, or a phone):
+   stack the dedication above a full-width map instead of squeezing both. */
+.anim-col { container: anim-col / inline-size; }
+@container anim-col (max-width: 640px) {
+  .flag-panel {
+    flex-direction: column;
+    height: auto;
+    max-height: 55%;
+    overflow-y: auto;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+  .flag-side {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr minmax(150px, 220px);
+    align-items: end;
+    gap: 6px 14px;
+  }
+  .flag-head, .flag-quote { grid-column: 1 / -1; }
+  .flag-quote + .flag-quote { margin-top: -2px; }
+  .flag-now { margin-top: 4px; min-width: 0; }
+  .world-map, .map-note { flex: none; width: 100%; height: auto; aspect-ratio: 1000 / 394; }
+}
+
+/* Phones: stack the code pane above the animation instead of side by side. */
+@media (max-width: 720px) {
+  .app { flex-direction: column; }
+  .code-col {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    height: 30vh;
+    border-right: none;
+    border-bottom: 1px solid #3a3a5e;
+  }
+  .anim-col { min-height: 0; }
+  .controls { gap: 8px 14px; }
+  .slider { min-width: 140px; }
+}
+
+/* A flag atlas's controls: its country picker beside the progress slider. */
+.flag-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1 1 360px;
+  min-width: 0;
+}
+.flag-controls .country-select { flex: 0 0 170px; }
+
+
+/* The song's Spotify Code, pinned in the canvas area's bottom-right corner
+   while the thank-you panel is open. */
+.song-code {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 5;
+  width: 240px;
+  line-height: 0;
+  border-radius: 8px;
+  animation: song-code-in 0.8s ease-out both;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.song-code:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(30, 215, 96, 0.35); }
+.song-code svg { width: 100%; height: auto; display: block; }
+.song-code-card { fill: #1ed760; }
+.song-code-ink { fill: #000; }
+.song-code-slot { fill: none; stroke: #1ed760; stroke-linecap: round; }
+@keyframes song-code-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* The corner code's entrance, replayed on every country pick: the card pops
+   in, the logo spins up, then each bar grows from its middle and overshoots. */
+.song-code { animation: song-code-pop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.song-code-ink circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: song-logo-in 0.6s 0.15s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.song-code-ink rect {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: song-bar-in 0.6s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+}
+@keyframes song-code-pop {
+  from { opacity: 0; transform: translateY(10px) scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes song-logo-in {
+  from { transform: scale(0) rotate(-120deg); }
+  to { transform: none; }
+}
+@keyframes song-bar-in {
+  from { transform: scaleY(0); }
+  to { transform: none; }
+}
+.song-code-slot { animation: song-slot-in 0.3s 0.55s ease-out both; }
+@keyframes song-slot-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
